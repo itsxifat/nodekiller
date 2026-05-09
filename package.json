@@ -1,0 +1,188 @@
+{
+  "name": "nodekiller",
+  "displayName": "NodeKiller",
+  "description": "Free disk space by nuking junk folders (node_modules, .next, dist, build, target, etc.) across all your projects.",
+  "version": "0.1.0",
+  "publisher": "SifatHosen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/devspace/nodekiller"
+  },
+  "galleryBanner": {
+    "color": "#1e1e2e",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "node_modules",
+    "nodekiller",
+    "cleanup",
+    "disk space",
+    "devtools"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "nodekiller.refresh",
+        "title": "NodeKiller: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "nodekiller.scanParent",
+        "title": "NodeKiller: Scan Folder…",
+        "icon": "$(search)"
+      },
+      {
+        "command": "nodekiller.deleteSelected",
+        "title": "NodeKiller: Delete Selected",
+        "icon": "$(check)"
+      },
+      {
+        "command": "nodekiller.deleteAll",
+        "title": "NodeKiller: Delete All",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "nodekiller.deleteItem",
+        "title": "Delete",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "nodekiller.openInExplorer",
+        "title": "Open in Explorer"
+      },
+      {
+        "command": "nodekiller.revealInVSCode",
+        "title": "Reveal in Explorer"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "nodekiller-sidebar",
+          "title": "NodeKiller",
+          "icon": "media/activity-bar.svg"
+        }
+      ]
+    },
+    "views": {
+      "nodekiller-sidebar": [
+        {
+          "id": "nodekiller.junkView",
+          "name": "Junk Folders",
+          "icon": "media/activity-bar.svg",
+          "contextualTitle": "NodeKiller"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "nodekiller.scanParent",
+          "when": "view == nodekiller.junkView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "nodekiller.refresh",
+          "when": "view == nodekiller.junkView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "nodekiller.deleteSelected",
+          "when": "view == nodekiller.junkView && nodekiller.hasChecked",
+          "group": "navigation@3"
+        },
+        {
+          "command": "nodekiller.deleteAll",
+          "when": "view == nodekiller.junkView",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "nodekiller.deleteItem",
+          "when": "view == nodekiller.junkView && viewItem == junkFolder",
+          "group": "inline@1"
+        },
+        {
+          "command": "nodekiller.deleteItem",
+          "when": "view == nodekiller.junkView && viewItem == junkFolder",
+          "group": "1_delete@1"
+        },
+        {
+          "command": "nodekiller.openInExplorer",
+          "when": "view == nodekiller.junkView && viewItem == junkFolder",
+          "group": "2_reveal@1"
+        },
+        {
+          "command": "nodekiller.revealInVSCode",
+          "when": "view == nodekiller.junkView && viewItem == junkFolder",
+          "group": "2_reveal@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "NodeKiller",
+      "properties": {
+        "nodekiller.patterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [
+            "node_modules", ".next", "dist", "build", "out", ".cache",
+            ".turbo", ".parcel-cache", ".vite", ".nuxt", "coverage",
+            "__pycache__", ".pytest_cache", "target", ".gradle", ".dart_tool"
+          ],
+          "description": "Folder names to treat as junk (exact match against directory names).",
+          "scope": "resource"
+        },
+        "nodekiller.excludePaths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Absolute paths that NodeKiller will never delete.",
+          "scope": "resource"
+        },
+        "nodekiller.confirmBeforeDelete": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show a confirmation dialog before deleting. Disable for one-click deletion.",
+          "scope": "resource"
+        },
+        "nodekiller.scanDepth": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Maximum directory depth to recurse during scan.",
+          "scope": "resource"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "dev": "node esbuild.js --watch",
+    "compile": "tsc --noEmit",
+    "lint": "eslint src --ext ts",
+    "package": "npx @vscode/vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.21.0",
+    "eslint": "^8.57.0",
+    "typescript": "^5.4.0"
+  }
+}
